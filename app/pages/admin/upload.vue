@@ -1,0 +1,78 @@
+<template>
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+    <UCard class="w-auto">
+      <template #header>
+        <h1>Subir CN41N desde SAP</h1>
+      </template>
+      <div class="flex justify-center">
+        <UFileUpload
+          v-model="CN41N"
+          class="w-96 min-h-48"
+          accept=".xlsx"
+          label="Arrastre y suelte el archivo aquí o haga clic para seleccionar"
+          description=".xlsx (Exportado desde SAP)"
+          @change="
+            (files) => {
+              console.log('Selected CN41N file:', files);
+              isCN41NUp = false;
+            }
+          "
+        />
+      </div>
+
+      <template #footer>
+        <div class="flex justify-end gap-2">
+          <div>
+            <UButton
+              color="primary"
+              label="Subir"
+              @click="uploadCN41N"
+              :disabled="isCN41NUp"
+            />
+          </div>
+          <div>
+            <UButton color="neutral" label="Reset" @click="resetCN41N" />
+          </div>
+        </div>
+      </template>
+    </UCard>
+  </div>
+</template>
+
+<script setup>
+// Add your script logic here
+
+const CN41N = ref(null);
+
+const isCN41NUp = ref(false);
+
+async function uploadCN41N() {
+  // Logic to handle file upload
+  const formData = new FormData();
+  formData.append("file", CN41N.value);
+  try {
+    const response = await $fetch("/api/CN41N", {
+      method: "POST",
+      body: formData,
+    });
+    console.log("File uploaded successfully:", response);
+    isCN41NUp.value = true;
+    CN41N.value = null;
+  } catch (error) {
+    console.error("Error uploading file:", error);
+  }
+}
+
+function resetCN41N() {
+  CN41N.value = null;
+  console.log("CN41N file input reset");
+}
+
+onMounted(() => {
+  isCN41NUp.value = true;
+});
+</script>
+
+<style scoped>
+/* Add your styles here */
+</style>
