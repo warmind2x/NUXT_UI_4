@@ -36,6 +36,42 @@
         </div>
       </template>
     </UCard>
+    <UCard class="w-auto">
+      <template #header>
+        <h1>Subir PRESUPUESTO desde SAP</h1>
+      </template>
+      <div class="flex justify-center">
+        <UFileUpload
+          v-model="presupuesto"
+          class="w-96 min-h-48"
+          accept=".xlsx"
+          label="Arrastre y suelte el archivo aquí o haga clic para seleccionar"
+          description=".xlsx (Exportado desde SAP)"
+          @change="
+            (files) => {
+              console.log('Selected presupuesto file:', files);
+              ispresupuestoUp = false;
+            }
+          "
+        />
+      </div>
+
+      <template #footer>
+        <div class="flex justify-end gap-2">
+          <div>
+            <UButton
+              color="primary"
+              label="Subir"
+              @click="uploadpresupuesto"
+              :disabled="ispresupuestoUp"
+            />
+          </div>
+          <div>
+            <UButton color="neutral" label="Reset" @click="resetpresupuesto" />
+          </div>
+        </div>
+      </template>
+    </UCard>
   </div>
 </template>
 
@@ -43,8 +79,10 @@
 // Add your script logic here
 
 const CN41N = ref(null);
-
 const isCN41NUp = ref(false);
+
+const presupuesto = ref(null);
+const ispresupuestoUp = ref(false);
 
 async function uploadCN41N() {
   // Logic to handle file upload
@@ -68,8 +106,31 @@ function resetCN41N() {
   console.log("CN41N file input reset");
 }
 
+async function uploadpresupuesto() {
+  // Logic to handle file upload
+  const formData = new FormData();
+  formData.append("file", presupuesto.value);
+  try {
+    const response = await $fetch("/api/presupuesto", {
+      method: "POST",
+      body: formData,
+    });
+    console.log("File uploaded successfully:", response);
+    isCN41NUp.value = true;
+    CN41N.value = null;
+  } catch (error) {
+    console.error("Error uploading file:", error);
+  }
+}
+
+function resetpresupuesto() {
+  presupuesto.value = null;
+  console.log("presupuesto file input reset");
+}
+
 onMounted(() => {
   isCN41NUp.value = true;
+  ispresupuestoUp.value = true;
 });
 </script>
 
