@@ -32,12 +32,23 @@ model Type {
 }
 
 model Subindex {
-  id       Int     @id @default(autoincrement())
-  lcp_code String  @unique
+  id       Int        @id @default(autoincrement())
+  lcp_code String     @unique
   name     String
   typeId   Int
-  type     Type    @relation(fields: [typeId], references: [id])
+  type     Type       @relation(fields: [typeId], references: [id])
   graphs   Graph[]
+  expenses Expenses[]
+}
+
+model Expenses {
+  id             Int      @id @default(autoincrement())
+  description    String
+  amount         Float
+  currency       String
+  purchase_order String
+  subindexId     Int
+  subindex       Subindex @relation(fields: [subindexId], references: [id])
 }
 
 model Graph {

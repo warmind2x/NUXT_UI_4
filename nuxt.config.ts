@@ -4,4 +4,13 @@ export default defineNuxtConfig({
   devtools: { enabled: true },
   modules: ["@nuxt/ui"],
   css: ["~/assets/css/main.css"],
+  nitro: {
+    routeRules: {
+      "/api/uploads/**": {
+        body: {
+          maxSize: "10mb",
+        },
+      },
+    },
+  },
 });

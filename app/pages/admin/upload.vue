@@ -72,6 +72,42 @@
         </div>
       </template>
     </UCard>
+    <UCard class="w-auto">
+      <template #header>
+        <h1>Subir REAL desde SAP</h1>
+      </template>
+      <div class="flex justify-center">
+        <UFileUpload
+          v-model="real"
+          class="w-96 min-h-48"
+          accept=".xlsx"
+          label="Arrastre y suelte el archivo aquí o haga clic para seleccionar"
+          description=".xlsx (Exportado desde SAP)"
+          @change="
+            (files) => {
+              console.log('Selected presupuesto file:', files);
+              isRealUp = false;
+            }
+          "
+        />
+      </div>
+
+      <template #footer>
+        <div class="flex justify-end gap-2">
+          <div>
+            <UButton
+              color="primary"
+              label="Subir"
+              @click="uploadReal"
+              :disabled="isRealUp"
+            />
+          </div>
+          <div>
+            <UButton color="neutral" label="Reset" @click="resetReal" />
+          </div>
+        </div>
+      </template>
+    </UCard>
   </div>
 </template>
 
@@ -84,12 +120,15 @@ const isCN41NUp = ref(false);
 const presupuesto = ref(null);
 const ispresupuestoUp = ref(false);
 
+const real = ref(null);
+const isRealUp = ref(false);
+
 async function uploadCN41N() {
   // Logic to handle file upload
   const formData = new FormData();
   formData.append("file", CN41N.value);
   try {
-    const response = await $fetch("/api/CN41N", {
+    const response = await $fetch("/api/uploads/CN41N", {
       method: "POST",
       body: formData,
     });
@@ -111,7 +150,7 @@ async function uploadpresupuesto() {
   const formData = new FormData();
   formData.append("file", presupuesto.value);
   try {
-    const response = await $fetch("/api/presupuesto", {
+    const response = await $fetch("/api/uploads/presupuesto", {
       method: "POST",
       body: formData,
     });
@@ -128,9 +167,32 @@ function resetpresupuesto() {
   console.log("presupuesto file input reset");
 }
 
+async function uploadReal() {
+  // Logic to handle file upload
+  const formData = new FormData();
+  formData.append("file", real.value);
+  try {
+    const response = await $fetch("/api/uploads/real", {
+      method: "POST",
+      body: formData,
+    });
+    console.log("File uploaded successfully:", response);
+    isRealUp.value = true;
+    real.value = null;
+  } catch (error) {
+    console.error("Error uploading file:", error);
+  }
+}
+
+function resetReal() {
+  real.value = null;
+  console.log("presupuesto file input reset");
+}
+
 onMounted(() => {
   isCN41NUp.value = true;
   ispresupuestoUp.value = true;
+  isRealUp.value = true;
 });
 </script>
 
