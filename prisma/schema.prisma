@@ -17,6 +17,7 @@ model Project {
   id       Int    @id @default(autoincrement())
   lcp_code String @unique
   name     String
+  userId   String @default("ZA000000") // Valor por defecto
   types    Type[]
 }
 
@@ -39,6 +40,7 @@ model Subindex {
   type     Type       @relation(fields: [typeId], references: [id])
   graphs   Graph[]
   expenses Expenses[]
+  commited Commited[]
 }
 
 model Expenses {
@@ -49,6 +51,20 @@ model Expenses {
   purchase_order String
   subindexId     Int
   subindex       Subindex @relation(fields: [subindexId], references: [id])
+
+  @@unique([description, subindexId, purchase_order, amount])
+}
+
+model Commited {
+  id             Int      @id @default(autoincrement())
+  pepElementId   Int
+  description    String
+  purchase_order String
+  amount         Float
+  currency       String
+  subindex       Subindex @relation(fields: [pepElementId], references: [id])
+
+  @@unique([description, pepElementId, purchase_order])
 }
 
 model Graph {

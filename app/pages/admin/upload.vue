@@ -108,6 +108,42 @@
         </div>
       </template>
     </UCard>
+    <UCard class="w-auto">
+      <template #header>
+        <h1>Subir COMPROMETIDO desde SAP</h1>
+      </template>
+      <div class="flex justify-center">
+        <UFileUpload
+          v-model="comprometido"
+          class="w-96 min-h-48"
+          accept=".xlsx"
+          label="Arrastre y suelte el archivo aquí o haga clic para seleccionar"
+          description=".xlsx (Exportado desde SAP)"
+          @change="
+            (files) => {
+              console.log('Selected comprometido file:', files);
+              isComprometidoUp = false;
+            }
+          "
+        />
+      </div>
+
+      <template #footer>
+        <div class="flex justify-end gap-2">
+          <div>
+            <UButton
+              color="primary"
+              label="Subir"
+              @click="uploadComprometido"
+              :disabled="isComprometidoUp"
+            />
+          </div>
+          <div>
+            <UButton color="neutral" label="Reset" @click="resetComprometido" />
+          </div>
+        </div>
+      </template>
+    </UCard>
   </div>
 </template>
 
@@ -122,6 +158,9 @@ const ispresupuestoUp = ref(false);
 
 const real = ref(null);
 const isRealUp = ref(false);
+
+const comprometido = ref(null);
+const isComprometidoUp = ref(false);
 
 async function uploadCN41N() {
   // Logic to handle file upload
@@ -189,10 +228,33 @@ function resetReal() {
   console.log("presupuesto file input reset");
 }
 
+async function uploadComprometido() {
+  // Logic to handle file upload
+  const formData = new FormData();
+  formData.append("file", comprometido.value);
+  try {
+    const response = await $fetch("/api/uploads/comprometido", {
+      method: "POST",
+      body: formData,
+    });
+    console.log("File uploaded successfully:", response);
+    isComprometidoUp.value = true;
+    comprometido.value = null;
+  } catch (error) {
+    console.error("Error uploading file:", error);
+  }
+}
+
+function resetComprometido() {
+  comprometido.value = null;
+  console.log("Comprometido file input reset");
+}
+
 onMounted(() => {
   isCN41NUp.value = true;
   ispresupuestoUp.value = true;
   isRealUp.value = true;
+  isComprometidoUp.value = true;
 });
 </script>
 

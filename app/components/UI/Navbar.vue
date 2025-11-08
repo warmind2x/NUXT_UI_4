@@ -23,6 +23,12 @@ const items = ref<NavigationMenuItem[]>([
         description: "Carga informacion SAP",
         to: "/admin/upload",
       },
+      {
+        label: "Asginar Proyectos",
+        icon: "i-lucide-check-square",
+        description: "Asignar proyectos a usuarios",
+        to: "/admin/assing-projects",
+      },
     ],
   },
 ]);
